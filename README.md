@@ -5,9 +5,15 @@ Simulador web para diseñar espejos grabados (arenado) con luz LED trasera y pre
 ## Qué hace
 
 1. **Cortar:** elige la forma del espejo (círculo, óvalo, cuadrado, rectángulo, redondeado, arco o forma libre) y sus medidas en centímetros. Muestra el área y el perímetro (referencia para la tira LED).
-2. **Diseño:** combina capas de fotos, textos y adornos (mandala, rayos deco, rama floral). Importa JPG, PNG, SVG, AI (compatible con PDF), PDF y DXF. Cada capa se puede mover, escalar, girar, voltear, suavizar y engrosar.
-3. **LED:** simula la retroiluminación con colores, efectos (fijo, respirar, parpadeo, latido, arcoíris), brillo, reflejo de luz hacia abajo y halo.
-4. **Plotter:** exporta SVG o PDF a tamaño real (cm), con curvas Bézier, opción espejada para pegar el vinilo por la cara trasera y contorno del vidrio en rojo.
+2. **Diseño:** combina capas de fotos, textos y adornos. Importa JPG, PNG, SVG, AI (compatible con PDF), PDF y DXF.
+   - **Adornos:** mandala, rayos deco, rama floral, mariposa, colibrí, pájaros, hoja tropical, helecho, ballena, delfín, peces, tortuga, cascada, olas, burbujas, flor de loto, taza de café, rama de olivo y espigas.
+   - **Texto:** más de 30 tipografías de Google Fonts o tu propia fuente (.ttf, .otf, .woff); recto, en arco o siguiendo el borde del espejo.
+   - **Márgenes:** bordes decorativos que siguen la forma (línea, doble línea, franja arenada, puntos, perlas, guiones, ondas, trenza, festón, rombos, enredadera, florecitas, estrellas, corazones, escalonado). Se pueden combinar varios.
+3. **LED:** simula la retroiluminación con colores, efectos (fijo, respirar, parpadeo, latido, arcoíris), brillo, reflejo de luz hacia abajo y halo. Cambia la pared (pintura, ladrillo, madera, azulejo, piedra, concreto, papel tapiz o una foto tuya) y la luz del cuarto.
+4. **Plotter:** exporta SVG o PDF a tamaño real (cm), con curvas Bézier, opción espejada para pegar el vinilo por la cara trasera, contorno del vidrio en rojo y la opción «Solo el diseño» para ahorrar vinilo (con marcas de alineación).
+5. **Vitral:** plantillas de vitral (sol, rosetón, diamantes, ondas Tiffany, mosaico, flor, mariposa, árbol de la vida, estrella, art déco) con paletas de color, vista iluminada y descarga de la plantilla numerada en PDF o SVG, a tamaño real o dividida en hojas A4.
+
+Vistas: espejo, vidrio y vinilo. Zoom con la rueda del ratón, pellizco o los botones.
 
 ## Uso
 
