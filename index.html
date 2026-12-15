@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Taller de espejos</title>
 <meta name="description" content="Diseña espejos grabados con luz LED, prepara el vinilo para el plotter y crea plantillas de vitral.">
-<meta name="theme-color" content="#121116">
+<meta name="theme-color" content="#131312">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -19,10 +19,10 @@
 /* VOICE: taller nocturno, práctico y preciso, como la mesa de un vidriero.
    IDEA: la mesa de corte — el espejo sobre la pared, luego el vinilo del plotter.
    PICTURE: el propio espejo simulado en canvas, grande, con reflejo, arenado y LED.
-   COLOUR and TYPE: grafito profundo, plata del espejo, rosa vinilo de acento; Familjen Grotesk.
+   COLOUR and TYPE: grafito neutro, plata del espejo y dorado champaña de acento, sobrio y formal; Familjen Grotesk.
    LAYOUT: app a pantalla completa. Escritorio: lienzo a la izquierda y panel con su propio scroll.
    Celular: lienzo arriba, panel debajo y barra de pasos fija abajo, como una app nativa. */
-:root{color-scheme:dark;--bg:#121116;--panel:#1c1a22;--panel2:#18161d;--line:#2e2b37;--ink:#eeedf2;--mut:#a29fae;--acc:#ff4f8b;--acc2:#ff8ab2;--sil:#d4dae0;--glass:rgba(12,11,15,.74);--navh:62px;
+:root{color-scheme:dark;--bg:#131312;--panel:#1b1a19;--panel2:#171615;--line:#2d2b28;--ink:#ecebe6;--mut:#a6a299;--acc:#c2a36b;--acc2:#d9c193;--on-acc:#1a1610;--sil:#d4dae0;--glass:rgba(16,15,14,.76);--navh:62px;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;background:var(--bg)}
@@ -33,23 +33,23 @@ body{margin:0;height:100%;height:100dvh;display:flex;flex-direction:column;overf
 .brand svg{width:36px;height:36px;flex:none;border-radius:9px}
 h1{font-size:clamp(20px,2vw,25px);line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
 .brand p{margin:1px 0 0;color:var(--mut);font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hbtn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px;font-size:14px;background:#24212b;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.hbtn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px;font-size:14px;background:#22211f;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
 .hbtn svg{width:18px;height:18px;flex:none}
-.hbtn.acc{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.hbtn.acc:hover{background:#ff6a9d}
+.hbtn.acc{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
+.hbtn.acc:hover{background:#cdb07c}
 svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* ---- estructura ---- */
 .app{flex:1;min-height:0;width:100%;max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:minmax(0,1fr);gap:14px;padding:0 max(2.4vw,16px,var(--sar)) max(16px,var(--sab)) max(2.4vw,16px,var(--sal))}
-.stage{position:relative;min-height:0;container:stage/inline-size;border-radius:16px;overflow:hidden;background:#0c0b0f;border:1px solid var(--line)}
+.stage{position:relative;min-height:0;container:stage/inline-size;border-radius:16px;overflow:hidden;background:#0d0d0c;border:1px solid var(--line)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cv.grab{touch-action:none;cursor:crosshair}
-.panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 16px 20px;scrollbar-width:thin;scrollbar-color:#3a3644 transparent}
+.panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 16px 20px;scrollbar-width:thin;scrollbar-color:#3a3835 transparent}
 /* ---- controles sobre el lienzo ---- */
 .ro,.views,.zoom{position:absolute;background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.06)}
 .ro{left:12px;top:12px;padding:6px 11px;border-radius:10px;font-size:14px;white-space:nowrap;max-width:calc(100% - 330px);overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .views{right:12px;top:12px;display:flex;gap:3px;padding:4px;border-radius:12px}
 .views button{min-height:36px;font-size:14px;background:transparent;padding:4px 12px}
-.views button[aria-pressed=true]{background:var(--ink);color:#141219}
+.views button[aria-pressed=true]{background:var(--ink);color:#121211}
 .zoom{right:12px;bottom:12px;display:flex;gap:2px;padding:4px;border-radius:12px;align-items:center}
 .zoom button{min-height:40px;min-width:40px;background:transparent;font-size:18px;padding:4px 8px;display:inline-flex;align-items:center;justify-content:center}
 .zoom button svg{width:19px;height:19px}
@@ -57,19 +57,19 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 #zfit{font-size:13px}
 #zfit svg{display:none}
 #zbig{display:none}
-.hint{position:absolute;left:12px;bottom:14px;width:fit-content;max-width:calc(100% - 280px);margin:0;padding:5px 10px;border-radius:9px;background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:14px;line-height:1.3;color:#e6e3ec;pointer-events:none}
+.hint{position:absolute;left:12px;bottom:14px;width:fit-content;max-width:calc(100% - 280px);margin:0;padding:5px 10px;border-radius:9px;background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:14px;line-height:1.3;color:#e8e6e1;pointer-events:none}
 .hint:empty{display:none}
 @media (min-width:761px){@container stage (max-width:720px){.ro{top:62px;max-width:calc(100% - 24px)}.views{left:12px;right:auto}}}
 /* ---- pestañas (pasos) ---- */
 .tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 -16px 14px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;font-size:13px;line-height:1.1;background:transparent;color:var(--mut);border-radius:11px}
 .tabs button svg{width:23px;height:23px}
-.tabs button:hover{background:#26232e;color:var(--ink)}
-.tabs button[aria-pressed=true]{background:rgba(255,79,139,.15);color:var(--acc2);font-weight:600}
+.tabs button:hover{background:#252422;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:rgba(194,163,107,.15);color:var(--acc2);font-weight:600}
 /* ---- elementos generales ---- */
-button{font:inherit;color:inherit;background:#26232e;border:1px solid transparent;border-radius:10px;min-height:44px;padding:6px 10px;cursor:pointer;touch-action:manipulation;transition:background-color .15s,color .15s}
-button:hover{background:#302c3a}
-button[aria-pressed=true]{background:var(--ink);color:#141219;font-weight:600}
+button{font:inherit;color:inherit;background:#252422;border:1px solid transparent;border-radius:10px;min-height:44px;padding:6px 10px;cursor:pointer;touch-action:manipulation;transition:background-color .15s,color .15s}
+button:hover{background:#2f2d2a}
+button[aria-pressed=true]{background:var(--ink);color:#121211;font-weight:600}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 h2{font-size:19px;margin:6px 0 10px;line-height:1.2}
 h3{font-size:16px;margin:12px 0 6px}
@@ -81,7 +81,7 @@ label.row output{text-align:right;color:var(--mut);white-space:nowrap;font-varia
 input[type=range]{width:100%;accent-color:var(--acc);height:32px;touch-action:pan-y}
 label.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
 input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
-textarea,select{width:100%;font:16px "Familjen Grotesk",sans-serif;background:#141219;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+textarea,select{width:100%;font:16px "Familjen Grotesk",sans-serif;background:#121211;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .btns button{flex:1 1 auto}
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;align-items:center}
@@ -89,9 +89,9 @@ textarea,select{width:100%;font:16px "Familjen Grotesk",sans-serif;background:#1
 .sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
 .sw input{width:44px;height:44px;border:0;background:none;padding:0}
 .power{width:100%;font-size:18px;font-weight:700;min-height:56px;margin-bottom:10px}
-.power.on{background:var(--acc);color:#fff}
+.power.on{background:var(--acc);color:var(--on-acc)}
 .note{font-size:14px;color:var(--mut);margin:10px 0 0}
-.pick{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:4px;background:var(--ink);color:#141219;font-weight:700;border-radius:10px;overflow:hidden;cursor:pointer;text-align:center;padding:0 12px}
+.pick{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:4px;background:var(--ink);color:#121211;font-weight:700;border-radius:10px;overflow:hidden;cursor:pointer;text-align:center;padding:0 12px}
 .pick.sm{min-height:44px;margin:0;font-size:14px}
 .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .layers{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
@@ -115,7 +115,7 @@ textarea,select{width:100%;font:16px "Familjen Grotesk",sans-serif;background:#1
 [hidden]{display:none!important}
 /* ---- diálogo de consejos ---- */
 dialog.sheet{width:min(600px,calc(100% - 24px));max-height:min(86dvh,760px);padding:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;overflow:auto;overscroll-behavior:contain}
-dialog.sheet::backdrop{background:rgba(6,5,9,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+dialog.sheet::backdrop{background:rgba(6,6,5,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .sheet-h{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
 .sheet-h h2{margin:0}
 .sheet-h button{min-width:44px;background:transparent;font-size:20px}
@@ -135,10 +135,10 @@ dialog.sheet::backdrop{background:rgba(6,5,9,.66);-webkit-backdrop-filter:blur(3
   .app{display:flex;flex-direction:column;gap:0;padding:0 0 calc(var(--navh) + var(--sab))}
   .stage{flex:none;height:clamp(230px,45dvh,560px);border-radius:0;border-width:1px 0}
   .panel{flex:1;border:0;border-radius:0;padding:14px max(16px,var(--sar)) 28px max(16px,var(--sal))}
-  .tabs{position:fixed;inset:auto 0 0 0;height:calc(var(--navh) + var(--sab));margin:0;padding:5px max(6px,var(--sar)) calc(5px + var(--sab)) max(6px,var(--sal));gap:2px;background:rgba(20,18,25,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);border-bottom:0;z-index:20}
+  .tabs{position:fixed;inset:auto 0 0 0;height:calc(var(--navh) + var(--sab));margin:0;padding:5px max(6px,var(--sar)) calc(5px + var(--sab)) max(6px,var(--sal));gap:2px;background:rgba(22,21,20,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);border-bottom:0;z-index:20}
   .tabs button{min-height:0;height:100%;font-size:11.5px;gap:2px}
   .tabs button:hover{background:transparent}
-  .tabs button[aria-pressed=true]{background:rgba(255,79,139,.15)}
+  .tabs button[aria-pressed=true]{background:rgba(194,163,107,.15)}
   .views{left:10px;right:auto;top:10px}
   .views .lg{display:none}
   .views button{padding:4px 11px}
@@ -166,8 +166,8 @@ dialog.sheet::backdrop{background:rgba(6,5,9,.66);-webkit-backdrop-filter:blur(3
 </header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="lm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3f6"/><stop offset=".42" stop-color="#a3abb4"/><stop offset=".5" stop-color="#d6dce2"/><stop offset="1" stop-color="#6a737d"/></linearGradient>
-  <radialGradient id="lg" cx=".5" cy=".52" r=".5"><stop offset=".5" stop-color="#ff4f8b" stop-opacity=".9"/><stop offset="1" stop-color="#ff4f8b" stop-opacity="0"/></radialGradient>
-  <g id="logo"><rect width="512" height="512" rx="112" fill="#1f1c26"/><ellipse cx="256" cy="268" rx="178" ry="206" fill="url(#lg)"/><path d="M152 408V222a104 104 0 0 1 208 0v186z" fill="url(#lm)"/><path d="M256 196l13 42 42 13-42 13-13 42-13-42-42-13 42-13z" fill="#fff" opacity=".9"/><path d="M152 408V222a104 104 0 0 1 208 0v186z" fill="none" stroke="#ff8ab2" stroke-width="10"/></g>
+  <radialGradient id="lg" cx=".5" cy=".52" r=".5"><stop offset=".5" stop-color="#c9a866" stop-opacity=".75"/><stop offset="1" stop-color="#c9a866" stop-opacity="0"/></radialGradient>
+  <g id="logo"><rect width="512" height="512" rx="112" fill="#1f1e1c"/><ellipse cx="256" cy="268" rx="178" ry="206" fill="url(#lg)"/><path d="M152 408V222a104 104 0 0 1 208 0v186z" fill="url(#lm)"/><path d="M256 196l13 42 42 13-42 13-13 42-13-42-42-13 42-13z" fill="#fff" opacity=".9"/><path d="M152 408V222a104 104 0 0 1 208 0v186z" fill="none" stroke="#d9c193" stroke-width="10"/></g>
 </defs></svg>
 <main class="app">
   <section class="stage" id="stage">
@@ -228,7 +228,7 @@ dialog.sheet::backdrop{background:rgba(6,5,9,.66);-webkit-backdrop-filter:blur(3
         <div id="ltext">
           <textarea data-lk="text" rows="2" aria-label="Texto a grabar"></textarea>
           <select data-lk="font" id="fontsel" aria-label="Tipo de letra" style="margin:6px 0"></select>
-          <label class="pick sm" style="margin:0 0 6px;background:#26232e;color:var(--ink);font-weight:600">Subir mi fuente (.ttf, .otf, .woff)<input type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2,font/*"></label>
+          <label class="pick sm" style="margin:0 0 6px;background:#252422;color:var(--ink);font-weight:600">Subir mi fuente (.ttf, .otf, .woff)<input type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2,font/*"></label>
           <label class="row">Forma<select data-lk="curve" style="grid-column:span 2"><option value="none">Recto</option><option value="arc">En arco</option><option value="edge">Siguiendo el borde</option></select></label>
           <label class="row" id="tarc">Curvatura<input type="range" data-lk="bend" min="-1" max="1" step=".02"><output id="o-bend"></output></label>
           <div id="tedge">
@@ -323,7 +323,7 @@ dialog.sheet::backdrop{background:rgba(6,5,9,.66);-webkit-backdrop-filter:blur(3
   <div class="sheet-b">
   <ol>
     <li>Si vas a poner LED por detrás, el grabado se hace en la cara trasera para retirar la plata y dejar pasar la luz: corta el vinilo con el diseño espejado.</li>
-    <li>En la vista «Vinilo plotter», lo rosa es el vinilo que queda pegado; lo que se ve plateado se pela y recibe el arenado.</li>
+    <li>En la vista «Vinilo plotter», lo dorado es el vinilo que queda pegado; lo que se ve plateado se pela y recibe el arenado.</li>
     <li>Las imágenes a color se convierten solas al tono del grabado: no hace falta pasarlas a gris. Con «Detalle» decides cuánto entra.</li>
     <li>Con «Solo el diseño» el archivo del plotter ocupa solo lo grabado. Marca con cinta las líneas centrales del espejo y alinea con ellas las marcas azules del vinilo.</li>
     <li>El perímetro indicado arriba sirve de referencia para la tira LED; restale unos centímetros si va pegada hacia adentro del borde.</li>
@@ -798,7 +798,7 @@ function build(){
   L.glow=blurOf(raw,g.m*.035);L.halo=blurOf(sm,g.m*.14);
   {const sp=mk(),x=sp.getContext('2d'),by=g.cy+g.mh/2,rw=g.mw*.75,rh=Math.max(g.m*.55,H-by);x.translate(g.cx,by);x.scale(1,rh/rw);const rg=x.createRadialGradient(0,0,0,0,0,rw);rg.addColorStop(0,'rgba(255,255,255,.95)');rg.addColorStop(.35,'rgba(255,255,255,.45)');rg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=rg;x.fillRect(-rw,-rw,rw*2,rw*2);L.spill=sp}
   // vinilo
-  const vi=mk(),vc=vi.getContext('2d');if(ok){path(vc,g);vc.fillStyle='#ff4f8b';vc.fill();vc.globalCompositeOperation='destination-out';vc.drawImage(raw,0,0)}L.vinyl=vi;
+  const vi=mk(),vc=vi.getContext('2d');if(ok){path(vc,g);vc.fillStyle='#a8884f';vc.fill();vc.globalCompositeOperation='destination-out';vc.drawImage(raw,0,0)}L.vinyl=vi;
   T.width=W;T.height=H;redraw=true;
 }
 function tint(src,col){const x=T.getContext('2d');x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,W,H);x.drawImage(src,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,W,H);return T}
@@ -834,11 +834,11 @@ function frame(t){requestAnimationFrame(frame);if(!W)return;if(dirty){build();di
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;overlay();
 }
 function overlay(){if(S.tab==='design'&&S.view!=='vinyl'){const l=cur();if(!l||(l.type==='texto'&&l.curve==='edge'))return;const g=L.g,sz=g.m*l.scale;ctx.save();ctx.translate(g.cx+l.dx*g.mw,g.cy+l.dy*g.mh);ctx.rotate(l.rot*Math.PI/180);
-    ctx.setLineDash([6*dpr,5*dpr]);ctx.lineWidth=1.5*dpr;ctx.strokeStyle='#ff4f8b';ctx.strokeRect(-sz/2,-sz/2,sz,sz);ctx.restore();return}
+    ctx.setLineDash([6*dpr,5*dpr]);ctx.lineWidth=1.5*dpr;ctx.strokeStyle='#c2a36b';ctx.strokeRect(-sz/2,-sz/2,sz,sz);ctx.restore();return}
   if(!(S.tab==='cut'&&S.shape==='free'))return;const g=L.g,P=S.free.map(([u,v])=>[g.cx+u*g.mw,g.cy+v*g.mh]);
   ctx.save();if(S.view==='vinyl'&&S.back){ctx.translate(W,0);ctx.scale(-1,1)}
-  ctx.setLineDash([5*dpr,5*dpr]);ctx.strokeStyle='rgba(255,79,139,.8)';ctx.lineWidth=1.2*dpr;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(P.length>2)ctx.closePath();ctx.stroke();ctx.setLineDash([]);
-  P.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],7*dpr,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5*dpr;ctx.strokeStyle='#ff4f8b';ctx.stroke()});ctx.restore()}
+  ctx.setLineDash([5*dpr,5*dpr]);ctx.strokeStyle='rgba(194,163,107,.9)';ctx.lineWidth=1.2*dpr;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(P.length>2)ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+  P.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],7*dpr,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5*dpr;ctx.strokeStyle='#a8884f';ctx.stroke()});ctx.restore()}
 
 /* ---------- medidas ---------- */
 function measures(){const w=S.w,h=realH();let A,P;
@@ -866,7 +866,7 @@ function sync(){
   renderList();
   const p=$('#power');p.textContent=S.on?'Apagar LED':'Encender LED';p.classList.toggle('on',S.on);
   const free=S.tab==='cut'&&S.shape==='free';cv.classList.add('grab');
-  $('#hint').textContent=S.view==='vinyl'?'Rosa: vinilo que se queda. Plateado: se pela y se graba. Línea punteada: corte del espejo.':
+  $('#hint').textContent=S.view==='vinyl'?'Dorado: vinilo que se queda. Plateado: se pela y se graba. Línea punteada: corte del espejo.':
     free?'Toca para agregar puntos · arrastra un punto para moverlo':S.tab==='design'?'Toca una capa y arrástrala para moverla · arrastra el fondo para moverte':S.tab==='vitral'?'Rueda o pellizco para acercar · arrastra para moverte':S.tab==='led'?'':S.tab==='export'?'Exporta el diseño a tamaño real para el plotter':'Elige una forma y ajusta las medidas';
   redraw=true;
 }
