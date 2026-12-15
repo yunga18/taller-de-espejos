@@ -36,7 +36,8 @@ import java.io.OutputStream;
 
 /** Envuelve la app web (assets/www) en una WebView a pantalla completa. */
 public class MainActivity extends Activity {
-    private static final String INICIO = "https://appassets.androidplatform.net/www/index.html";
+    // El cargador quita el prefijo "/assets/" y busca el resto dentro de la carpeta assets del APK.
+    private static final String INICIO = "https://appassets.androidplatform.net/assets/www/index.html";
     private static final int ELEGIR_ARCHIVO = 7;
     private static final int PERMISO_CAMARA = 8;
 
@@ -68,7 +69,7 @@ public class MainActivity extends Activity {
         });
 
         final WebViewAssetLoader cargador = new WebViewAssetLoader.Builder()
-                .addPathHandler("/www/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
 
         WebSettings ws = web.getSettings();
