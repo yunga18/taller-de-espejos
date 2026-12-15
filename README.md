@@ -21,6 +21,16 @@ Abre `index.html` en el navegador o visita la página publicada con GitHub Pages
 
 Al cortar, revisa que la escala sea 100 %.
 
+## App para celular
+
+La página se puede instalar como app (PWA): en Android toca «Instalar app» o, en Chrome, menú ⋮ → «Instalar aplicación»; en iPhone, Safari → Compartir → «Agregar a inicio». Se abre a pantalla completa con la barra de pasos abajo y funciona sin internet.
+
+- `manifest.webmanifest`: nombre, colores e íconos de la app.
+- `sw.js`: guarda la app en el teléfono para usarla sin conexión. Cambia `VERSION` al publicar cambios grandes.
+- `icons/`: ícono de la app (SVG y PNG).
+
+Para probar en local usa un servidor (`python -m http.server 8000`), porque con `file://` no cargan el lector de PDF ni el modo app.
+
 ## Créditos
 
 La lectura de archivos PDF y AI usa [PDF.js](https://mozilla.github.io/pdf.js/) de Mozilla (licencia Apache 2.0, ver `LICENSE-pdfjs.txt`).

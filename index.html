@@ -2,8 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Taller de espejos</title>
+<meta name="description" content="Diseña espejos grabados con luz LED, prepara el vinilo para el plotter y crea plantillas de vitral.">
+<meta name="theme-color" content="#121116">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Espejos">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&family=Great+Vibes&family=Allura&family=Alex+Brush&family=Parisienne&family=Sacramento&family=Pinyon+Script&family=Tangerine:wght@700&family=Dancing+Script:wght@600&family=Pacifico&family=Satisfy&family=Cookie&family=Kaushan+Script&family=Lobster&family=Courgette&family=Caveat:wght@600&family=Cinzel:wght@600&family=Playfair+Display:wght@600&family=Cormorant+Garamond:wght@600&family=Libre+Baskerville:wght@700&family=Abril+Fatface&family=Montserrat:wght@700&family=Raleway:wght@600&family=Josefin+Sans:wght@600&family=Poppins:wght@600&family=Oswald:wght@500&family=Bebas+Neue&family=Cinzel+Decorative:wght@700&family=Amatic+SC:wght@700&family=Monoton&family=Bungee&display=swap" rel="stylesheet">
 <style>
@@ -11,40 +20,68 @@
    IDEA: la mesa de corte — el espejo sobre la pared, luego el vinilo del plotter.
    PICTURE: el propio espejo simulado en canvas, grande, con reflejo, arenado y LED.
    COLOUR and TYPE: grafito profundo, plata del espejo, rosa vinilo de acento; Familjen Grotesk.
-   LAYOUT: lienzo grande a la izquierda, panel de 3 pasos a la derecha; en móvil apilado. */
-:root{color-scheme:dark;--bg:#121116;--panel:#1c1a22;--line:#2e2b37;--ink:#eeedf2;--mut:#a29fae;--acc:#ff4f8b;--sil:#d4dae0}
+   LAYOUT: app a pantalla completa. Escritorio: lienzo a la izquierda y panel con su propio scroll.
+   Celular: lienzo arriba, panel debajo y barra de pasos fija abajo, como una app nativa. */
+:root{color-scheme:dark;--bg:#121116;--panel:#1c1a22;--panel2:#18161d;--line:#2e2b37;--ink:#eeedf2;--mut:#a29fae;--acc:#ff4f8b;--acc2:#ff8ab2;--sil:#d4dae0;--glass:rgba(12,11,15,.74);--navh:62px;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
-header{padding:18px max(3vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
-h1{font-size:clamp(26px,3.4vw,38px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
-header p{margin:0;color:var(--mut)}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:10px max(3vw,16px) 28px;max-width:1400px;margin:0 auto}
-.stage{position:relative;height:min(80vh,780px);min-height:380px;border-radius:14px;overflow:hidden;background:#0c0b0f;border:1px solid var(--line)}
+html{height:100%;background:var(--bg)}
+body{margin:0;height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+/* ---- encabezado ---- */
+.appbar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) max(2.4vw,16px,var(--sar)) 10px max(2.4vw,16px,var(--sal))}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto}
+.brand svg{width:36px;height:36px;flex:none;border-radius:9px}
+h1{font-size:clamp(20px,2vw,25px);line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand p{margin:1px 0 0;color:var(--mut);font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px;font-size:14px;background:#24212b;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.hbtn svg{width:18px;height:18px;flex:none}
+.hbtn.acc{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.hbtn.acc:hover{background:#ff6a9d}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---- estructura ---- */
+.app{flex:1;min-height:0;width:100%;max-width:1500px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:minmax(0,1fr);gap:14px;padding:0 max(2.4vw,16px,var(--sar)) max(16px,var(--sab)) max(2.4vw,16px,var(--sal))}
+.stage{position:relative;min-height:0;container:stage/inline-size;border-radius:16px;overflow:hidden;background:#0c0b0f;border:1px solid var(--line)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cv.grab{touch-action:none;cursor:crosshair}
-.ro{position:absolute;left:12px;top:12px;background:rgba(12,11,15,.72);backdrop-filter:blur(6px);padding:6px 11px;border-radius:9px;font-size:14px;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
-.views{position:absolute;right:12px;top:12px;display:flex;gap:4px;background:rgba(12,11,15,.72);padding:4px;border-radius:10px;flex-wrap:wrap;justify-content:flex-end}
-.hint{position:absolute;left:12px;right:12px;bottom:10px;margin:0;font-size:14px;color:#e6e3ec;text-shadow:0 1px 3px #000;pointer-events:none}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px 18px;align-self:start}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0 14px;background:#141219;padding:4px;border-radius:11px}
-button{font:inherit;color:inherit;background:#26232e;border:1px solid transparent;border-radius:9px;min-height:44px;padding:6px 10px;cursor:pointer}
+.panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 16px 20px;scrollbar-width:thin;scrollbar-color:#3a3644 transparent}
+/* ---- controles sobre el lienzo ---- */
+.ro,.views,.zoom{position:absolute;background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.06)}
+.ro{left:12px;top:12px;padding:6px 11px;border-radius:10px;font-size:14px;white-space:nowrap;max-width:calc(100% - 330px);overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.views{right:12px;top:12px;display:flex;gap:3px;padding:4px;border-radius:12px}
+.views button{min-height:36px;font-size:14px;background:transparent;padding:4px 12px}
+.views button[aria-pressed=true]{background:var(--ink);color:#141219}
+.zoom{right:12px;bottom:12px;display:flex;gap:2px;padding:4px;border-radius:12px;align-items:center}
+.zoom button{min-height:40px;min-width:40px;background:transparent;font-size:18px;padding:4px 8px;display:inline-flex;align-items:center;justify-content:center}
+.zoom button svg{width:19px;height:19px}
+.zoom output{font-size:13px;color:var(--mut);min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+#zfit{font-size:13px}
+#zfit svg{display:none}
+#zbig{display:none}
+.hint{position:absolute;left:12px;bottom:14px;width:fit-content;max-width:calc(100% - 280px);margin:0;padding:5px 10px;border-radius:9px;background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:14px;line-height:1.3;color:#e6e3ec;pointer-events:none}
+.hint:empty{display:none}
+@media (min-width:761px){@container stage (max-width:720px){.ro{top:62px;max-width:calc(100% - 24px)}.views{left:12px;right:auto}}}
+/* ---- pestañas (pasos) ---- */
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 -16px 14px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;font-size:13px;line-height:1.1;background:transparent;color:var(--mut);border-radius:11px}
+.tabs button svg{width:23px;height:23px}
+.tabs button:hover{background:#26232e;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:rgba(255,79,139,.15);color:var(--acc2);font-weight:600}
+/* ---- elementos generales ---- */
+button{font:inherit;color:inherit;background:#26232e;border:1px solid transparent;border-radius:10px;min-height:44px;padding:6px 10px;cursor:pointer;touch-action:manipulation;transition:background-color .15s,color .15s}
 button:hover{background:#302c3a}
 button[aria-pressed=true]{background:var(--ink);color:#141219;font-weight:600}
-.tabs button{padding:6px 2px;font-size:15px}
-.tabs button[aria-pressed=true]{background:var(--acc);color:#fff}
-.views button{min-height:36px;font-size:14px;background:transparent}
-.views button[aria-pressed=true]{background:var(--ink);color:#141219}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-h2{font-size:20px;margin:4px 0 10px;line-height:1.2}
+h2{font-size:19px;margin:6px 0 10px;line-height:1.2}
+h3{font-size:16px;margin:12px 0 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-bottom:12px}
 .grid button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;padding:8px 4px}
 .grid svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2}
 label.row{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.4em;align-items:center;gap:8px;margin:6px 0;font-size:15px}
 label.row output{text-align:right;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px;touch-action:pan-y}
 label.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
-textarea,select{width:100%;font:16px "Familjen Grotesk",sans-serif;background:#141219;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+textarea,select{width:100%;font:16px "Familjen Grotesk",sans-serif;background:#141219;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .btns button{flex:1 1 auto}
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;align-items:center}
@@ -56,22 +93,17 @@ textarea,select{width:100%;font:16px "Familjen Grotesk",sans-serif;background:#1
 .note{font-size:14px;color:var(--mut);margin:10px 0 0}
 .pick{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:4px;background:var(--ink);color:#141219;font-weight:700;border-radius:10px;overflow:hidden;cursor:pointer;text-align:center;padding:0 12px}
 .pick.sm{min-height:44px;margin:0;font-size:14px}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .layers{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
 .layers button{width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lprops{border-left:3px solid var(--acc);padding-left:10px;margin-bottom:10px}
-.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .out{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;margin-top:8px}
 .msg{min-height:1.5em;font-size:14px;color:var(--ink);margin:8px 0 0}
-.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:4px;background:rgba(12,11,15,.72);padding:4px;border-radius:10px;align-items:center}
-.zoom button{min-height:40px;min-width:40px;background:transparent;font-size:18px;padding:4px 8px}
-.zoom output{font-size:13px;color:var(--mut);min-width:3.2em;text-align:center}
-.hint{right:190px!important}
-.tabs button{font-size:14px}
 .orn{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin:0 0 12px}
 .orn button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 2px;min-height:76px;line-height:1.15}
 .orn canvas{width:44px;height:44px;background:#e9e6e0;border-radius:6px}
 .ogrp{font-size:13px;color:var(--mut);margin:6px 0 4px}
-.mrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;background:#18161d}
+.mrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;background:var(--panel2)}
 .mrow .top{display:flex;gap:6px;align-items:center}
 .mrow select{flex:1}
 .mrow .x{min-width:44px}
@@ -80,18 +112,63 @@ textarea,select{width:100%;font:16px "Familjen Grotesk",sans-serif;background:#1
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 12px}
 .vgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;padding:6px 4px}
 .vgrid canvas{width:84px;height:84px}
-h3{font-size:16px;margin:12px 0 6px}
 [hidden]{display:none!important}
-.tips{max-width:1400px;margin:0 auto;padding:0 max(3vw,16px) 40px;color:var(--mut);font-size:15px}
-.tips h2{color:var(--ink)}
-.tips ol{padding-left:1.2em;margin:0;display:grid;gap:6px;max-width:70ch}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stage{height:58vh}}
-@media(max-width:600px){.hint{right:12px!important;bottom:62px}.views{top:auto;bottom:auto;top:50px;right:auto;left:12px}.ro{font-size:13px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- diálogo de consejos ---- */
+dialog.sheet{width:min(600px,calc(100% - 24px));max-height:min(86dvh,760px);padding:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;overflow:auto;overscroll-behavior:contain}
+dialog.sheet::backdrop{background:rgba(6,5,9,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet-h{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.sheet-h h2{margin:0}
+.sheet-h button{min-width:44px;background:transparent;font-size:20px}
+.sheet-b{padding:4px 20px 22px;color:var(--mut);font-size:15px}
+.sheet-b h3{color:var(--ink);margin-top:18px}
+.sheet-b ol,.sheet-b ul{padding-left:1.2em;margin:0;display:grid;gap:7px}
+.sheet-b b{color:var(--ink)}
+/* ---- celular ---- */
+@media (max-width:760px){
+  .appbar{padding:calc(7px + var(--sat)) max(12px,var(--sar)) 7px max(12px,var(--sal));gap:8px}
+  .brand{gap:9px}.brand svg{width:30px;height:30px;border-radius:8px}
+  .brand p{display:none}
+  h1{font-size:19px}
+  .hbtn{min-height:38px;padding:6px 11px}
+  .hbtn .lbl{display:none}
+  .hbtn.acc .lbl{display:inline}
+  .app{display:flex;flex-direction:column;gap:0;padding:0 0 calc(var(--navh) + var(--sab))}
+  .stage{flex:none;height:clamp(230px,45dvh,560px);border-radius:0;border-width:1px 0}
+  .panel{flex:1;border:0;border-radius:0;padding:14px max(16px,var(--sar)) 28px max(16px,var(--sal))}
+  .tabs{position:fixed;inset:auto 0 0 0;height:calc(var(--navh) + var(--sab));margin:0;padding:5px max(6px,var(--sar)) calc(5px + var(--sab)) max(6px,var(--sal));gap:2px;background:rgba(20,18,25,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);border-bottom:0;z-index:20}
+  .tabs button{min-height:0;height:100%;font-size:11.5px;gap:2px}
+  .tabs button:hover{background:transparent}
+  .tabs button[aria-pressed=true]{background:rgba(255,79,139,.15)}
+  .views{left:10px;right:auto;top:10px}
+  .views .lg{display:none}
+  .views button{padding:4px 11px}
+  .hint{left:10px;top:58px;bottom:auto;max-width:calc(100% - 20px);font-size:12.5px;padding:4px 9px}
+  .ro{top:auto;bottom:10px;left:10px;max-width:calc(100% - 192px);white-space:normal;font-size:12.5px;line-height:1.25;padding:6px 9px}
+  .zoom{right:10px;bottom:10px}
+  .zoom output,#zfit .lbl{display:none}
+  #zfit svg{display:block}
+  #zbig{display:inline-flex}
+  body.big .stage{flex:1;height:auto}
+  body.big .panel{flex:none;height:0;padding:0;overflow:visible}
+  body.big .panel>:not(.tabs){display:none!important}
+  dialog.sheet{width:100%;max-width:none;max-height:88dvh;margin:auto 0 0;border-radius:20px 20px 0 0;border-width:1px 0 0;padding-bottom:var(--sab)}
+}
+@media (max-width:380px){.tabs button{font-size:10.5px}.appbar .hbtn.acc .lbl{display:none}}
+@media (min-width:761px) and (max-height:560px){.appbar{padding-top:calc(6px + var(--sat));padding-bottom:6px}.brand p{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1>Taller de espejos</h1><p>Corta, graba y enciende tu espejo antes de mandarlo a hacer.</p></header>
+<header class="appbar">
+  <div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#logo"/></svg><div><h1>Taller de espejos</h1><p>Corta, graba y enciende tu espejo antes de mandarlo a hacer.</p></div></div>
+  <button class="hbtn" id="helpbtn" aria-label="Consejos y ayuda"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/></svg><span class="lbl">Consejos</span></button>
+  <button class="hbtn acc" id="install" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span class="lbl">Instalar app</span></button>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="lm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3f6"/><stop offset=".42" stop-color="#a3abb4"/><stop offset=".5" stop-color="#d6dce2"/><stop offset="1" stop-color="#6a737d"/></linearGradient>
+  <radialGradient id="lg" cx=".5" cy=".52" r=".5"><stop offset=".5" stop-color="#ff4f8b" stop-opacity=".9"/><stop offset="1" stop-color="#ff4f8b" stop-opacity="0"/></radialGradient>
+  <g id="logo"><rect width="512" height="512" rx="112" fill="#1f1c26"/><ellipse cx="256" cy="268" rx="178" ry="206" fill="url(#lg)"/><path d="M152 408V222a104 104 0 0 1 208 0v186z" fill="url(#lm)"/><path d="M256 196l13 42 42 13-42 13-13 42-13-42-42-13 42-13z" fill="#fff" opacity=".9"/><path d="M152 408V222a104 104 0 0 1 208 0v186z" fill="none" stroke="#ff8ab2" stroke-width="10"/></g>
+</defs></svg>
 <main class="app">
   <section class="stage" id="stage">
     <canvas id="cv" aria-label="Vista previa del espejo"></canvas>
@@ -99,19 +176,19 @@ h3{font-size:16px;margin:12px 0 6px}
     <div class="views">
       <button data-set="view:mirror">Espejo</button>
       <button data-set="view:glass">Vidrio</button>
-      <button data-set="view:vinyl">Vinilo plotter</button>
+      <button data-set="view:vinyl">Vinilo<span class="lg"> plotter</span></button>
     </div>
-    <div class="zoom"><button id="zout" aria-label="Alejar">−</button><output id="zlab">100%</output><button id="zin" aria-label="Acercar">+</button><button id="zfit" style="font-size:13px">Ajustar</button></div>
+    <div class="zoom"><button id="zout" aria-label="Alejar">−</button><output id="zlab">100%</output><button id="zin" aria-label="Acercar">+</button><button id="zfit" aria-label="Ajustar a la pantalla"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span class="lbl">Ajustar</span></button><button id="zbig" aria-label="Ampliar el lienzo" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button></div>
     <p class="hint" id="hint"></p>
   </section>
 
   <aside class="panel">
-    <nav class="tabs">
-      <button data-set="tab:cut">1 Cortar</button>
-      <button data-set="tab:design">2 Diseño</button>
-      <button data-set="tab:led">3 LED</button>
-      <button data-set="tab:export">4 Plotter</button>
-      <button data-set="tab:vitral">5 Vitral</button>
+    <nav class="tabs" aria-label="Pasos">
+      <button data-set="tab:cut"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9"/><path d="M14.5 14.5 20 20"/><path d="M8.1 8.1 12 12"/></svg><span>Cortar</span></button>
+      <button data-set="tab:design"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Diseño</span></button>
+      <button data-set="tab:led"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg><span>LED</span></button>
+      <button data-set="tab:export"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 21h10v-6H7z"/></svg><span>Plotter</span></button>
+      <button data-set="tab:vitral"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11z"/><path d="M12 3v18"/><path d="M5 13h14"/><path d="m5 21 7-8 7 8"/></svg><span>Vitral</span></button>
     </nav>
 
     <div data-pane="cut">
@@ -241,8 +318,9 @@ h3{font-size:16px;margin:12px 0 6px}
     <label class="chk" data-if="view:vinyl" style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px"><input type="checkbox" data-k="back"> Ver espejado (para pegar por detrás)</label>
   </aside>
 </main>
-<section class="tips">
-  <h2>Del simulador al taller</h2>
+<dialog class="sheet" id="help" aria-labelledby="help-t">
+  <div class="sheet-h"><h2 id="help-t">Del simulador al taller</h2><form method="dialog"><button aria-label="Cerrar">✕</button></form></div>
+  <div class="sheet-b">
   <ol>
     <li>Si vas a poner LED por detrás, el grabado se hace en la cara trasera para retirar la plata y dejar pasar la luz: corta el vinilo con el diseño espejado.</li>
     <li>En la vista «Vinilo plotter», lo rosa es el vinilo que queda pegado; lo que se ve plateado se pela y recibe el arenado.</li>
@@ -250,7 +328,15 @@ h3{font-size:16px;margin:12px 0 6px}
     <li>Con «Solo el diseño» el archivo del plotter ocupa solo lo grabado. Marca con cinta las líneas centrales del espejo y alinea con ellas las marcas azules del vinilo.</li>
     <li>El perímetro indicado arriba sirve de referencia para la tira LED; restale unos centímetros si va pegada hacia adentro del borde.</li>
   </ol>
-</section>
+  <h3 id="help-install">Usar como app en el celular</h3>
+  <ul>
+    <li><b>Android (Chrome):</b> toca «Instalar app» arriba, o abre el menú ⋮ y elige «Instalar aplicación» o «Agregar a la pantalla principal».</li>
+    <li><b>iPhone o iPad (Safari):</b> toca el botón Compartir y luego «Agregar a inicio».</li>
+    <li><b>Computadora (Chrome o Edge):</b> usa el ícono de instalar en la barra de direcciones.</li>
+  </ul>
+  <p class="note">Una vez instalada se abre a pantalla completa y funciona sin internet (las tipografías que ya usaste quedan guardadas).</p>
+  </div>
+</dialog>
 
 <script>
 {
@@ -787,7 +873,7 @@ function sync(){
 /* ---------- controles ---------- */
 $$('[data-k]').forEach(el=>{const k=el.dataset.k,chk=el.type==='checkbox';if(chk)el.checked=S[k];else el.value=S[k];
   el.addEventListener(chk?'change':'input',()=>{S[k]=chk?el.checked:el.type==='range'?+el.value:el.value;if(k==='color')$$('[data-set^="color:"]').forEach(b=>b.setAttribute('aria-pressed','false'));dirty=true;sync()})});
-$$('[data-set]').forEach(b=>b.addEventListener('click',()=>{const[k,v]=b.dataset.set.split(':');S[k]=v;
+$$('[data-set]').forEach(b=>b.addEventListener('click',()=>{const[k,v]=b.dataset.set.split(':');if(k==='tab'){if(S.tab!==v)$('.panel').scrollTop=0;setBig(false)}S[k]=v;
   if(k==='tab'){if(v==='vitral'){S.prod='vitral';renderVit()}else if(v==='design'||v==='export')S.prod='espejo'}
   if(k==='view')S.prod='espejo';if(k==='wall'&&v==='foto'&&!wallImg)$('#hint').textContent='Sube una foto de tu pared';
   if(k==='tab'&&v==='led'&&!ledSeen){ledSeen=true;S.on=true;S.amb=Math.min(S.amb,.3);$('[data-k=amb]').value=S.amb}
@@ -1077,6 +1163,20 @@ const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();dpr=Math.min
   let w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);const k=Math.min(1,1700/Math.max(w,h));if(k<1){dpr*=k;w=Math.round(r.width*dpr);h=Math.round(r.height*dpr)}
   if(w&&h&&(w!==W||h!==H)){W=cv.width=w;H=cv.height=h;dirty=true}});
 ro.observe($('#stage'));
+/* ---------- app: ampliar lienzo, consejos, instalar ---------- */
+function setBig(on){document.body.classList.toggle('big',on);const b=$('#zbig');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Reducir el lienzo':'Ampliar el lienzo')}
+$('#zbig').onclick=()=>setBig(!document.body.classList.contains('big'));
+const help=$('#help');
+$('#helpbtn').onclick=()=>{help.showModal();help.scrollTop=0};
+help.addEventListener('click',e=>{if(e.target===help)help.close()});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let installEvt=null;const ib=$('#install');
+if(!standalone()&&/^https?:$/.test(location.protocol))ib.hidden=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;ib.hidden=false});
+window.addEventListener('appinstalled',()=>{installEvt=null;ib.hidden=true});
+ib.onclick=async()=>{if(installEvt){installEvt.prompt();const r=await installEvt.userChoice.catch(()=>null);installEvt=null;if(r&&r.outcome==='accepted')ib.hidden=true;return}
+  help.showModal();$('#help-install').scrollIntoView({block:'start'})};
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 addLayer({type:'mandala',scale:.74});S.tab='cut';sync();requestAnimationFrame(frame);
 }
 </script>
