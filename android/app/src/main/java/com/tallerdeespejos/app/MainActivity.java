@@ -5,6 +5,8 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.Manifest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,6 +16,7 @@ import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -35,9 +38,11 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private static final String INICIO = "https://appassets.androidplatform.net/www/index.html";
     private static final int ELEGIR_ARCHIVO = 7;
+    private static final int PERMISO_CAMARA = 8;
 
     private WebView web;
     private ValueCallback<Uri[]> esperaArchivos;
+    private PermissionRequest esperaCamara;
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -92,6 +97,23 @@ public class MainActivity extends Activity {
 
         web.setWebChromeClient(new WebChromeClient() {
             @Override
+            public void onPermissionRequest(PermissionRequest req) {
+                // Solo se concede la cámara (para el «Reflejo real»), y solo a la propia app.
+                boolean esCamara = false;
+                for (String r : req.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) esCamara = true;
+                if (!esCamara || !"appassets.androidplatform.net".equals(req.getOrigin().getHost())) { req.deny(); return; }
+                runOnUiThread(() -> {
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        req.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    } else {
+                        if (esperaCamara != null) esperaCamara.deny();
+                        esperaCamara = req;
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, PERMISO_CAMARA);
+                    }
+                });
+            }
+
+            @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (esperaArchivos != null) esperaArchivos.onReceiveValue(null);
                 esperaArchivos = cb;
@@ -134,6 +156,15 @@ public class MainActivity extends Activity {
         }
         esperaArchivos.onReceiveValue(elegidos);
         esperaArchivos = null;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int codigo, String[] permisos, int[] resultados) {
+        if (codigo != PERMISO_CAMARA || esperaCamara == null) return;
+        if (resultados.length > 0 && resultados[0] == PackageManager.PERMISSION_GRANTED)
+            esperaCamara.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+        else esperaCamara.deny();
+        esperaCamara = null;
     }
 
     @Override

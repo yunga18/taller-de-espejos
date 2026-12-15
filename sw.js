@@ -1,6 +1,6 @@
 /* Service worker de Taller de espejos: permite instalar la app y usarla sin internet.
    Cambia VERSION cuando publiques cambios grandes para limpiar la caché vieja. */
-const VERSION = 'taller-v2';
+const VERSION = 'taller-v3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const LATER = ['pdf.min.js', 'pdf.worker.min.js'];
 

@@ -57,9 +57,13 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 #zfit{font-size:13px}
 #zfit svg{display:none}
 #zbig{display:none}
+.camb{position:absolute;right:12px;top:64px;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:4px 12px;font-size:14px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.06)}
+.camb svg{width:19px;height:19px}
+.camb:hover{background:rgba(40,38,35,.85)}
+.camb[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
 .hint{position:absolute;left:12px;bottom:14px;width:fit-content;max-width:calc(100% - 280px);margin:0;padding:5px 10px;border-radius:9px;background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:14px;line-height:1.3;color:#e8e6e1;pointer-events:none}
 .hint:empty{display:none}
-@media (min-width:761px){@container stage (max-width:720px){.ro{top:62px;max-width:calc(100% - 24px)}.views{left:12px;right:auto}}}
+@media (min-width:761px){@container stage (max-width:720px){.ro{top:62px;max-width:calc(100% - 24px)}.views{left:12px;right:auto}.camb{top:12px}}}
 /* ---- pestañas (pasos) ---- */
 .tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 -16px 14px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;font-size:13px;line-height:1.1;background:transparent;color:var(--mut);border-radius:11px}
@@ -148,6 +152,9 @@ dialog.sheet::backdrop{background:rgba(6,6,5,.66);-webkit-backdrop-filter:blur(3
   .zoom output,#zfit .lbl{display:none}
   #zfit svg{display:block}
   #zbig{display:inline-flex}
+  .camb{top:10px;right:10px;min-height:46px;min-width:46px;padding:0;justify-content:center}
+  .camb .lbl{display:none}
+  .camb svg{width:21px;height:21px}
   body.big .stage{flex:1;height:auto}
   body.big .panel{flex:none;height:0;padding:0;overflow:visible}
   body.big .panel>:not(.tabs){display:none!important}
@@ -178,6 +185,7 @@ dialog.sheet::backdrop{background:rgba(6,6,5,.66);-webkit-backdrop-filter:blur(3
       <button data-set="view:glass">Vidrio</button>
       <button data-set="view:vinyl">Vinilo<span class="lg"> plotter</span></button>
     </div>
+    <button class="camb" id="cam" aria-pressed="false" aria-label="Reflejo real con la cámara frontal" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="lbl">Reflejo real</span></button>
     <div class="zoom"><button id="zout" aria-label="Alejar">−</button><output id="zlab">100%</output><button id="zin" aria-label="Acercar">+</button><button id="zfit" aria-label="Ajustar a la pantalla"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span class="lbl">Ajustar</span></button><button id="zbig" aria-label="Ampliar el lienzo" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button></div>
     <p class="hint" id="hint"></p>
   </section>
@@ -343,7 +351,7 @@ dialog.sheet::backdrop{background:rgba(6,6,5,.66);-webkit-backdrop-filter:blur(3
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const cv=$('#cv'),ctx=cv.getContext('2d');
 const BLOB=[[0,-.5],[.36,-.36],[.5,.02],[.32,.4],[-.05,.5],[-.42,.33],[-.5,-.06],[-.3,-.4]];
-const S={shape:'circle',w:70,h:90,r:12,free:BLOB.map(p=>p.slice()),smooth:true,layers:[],sel:0,invert:false,thr:.5,finish:'frost',on:false,color:'#ffc97a',bright:.85,mode:'fijo',speed:1,halo:false,spill:true,cutline:true,amb:.6,view:'mirror',tab:'cut',back:false,margins:[],wall:'liso',wallColor:'#d9d3c7',crop:false,zoom:1,pan:[0,0],prod:'espejo',vit:{tpl:'sol',pal:'clasica',lead:.5,seed:1,dens:36}};
+const S={shape:'circle',w:70,h:90,r:12,free:BLOB.map(p=>p.slice()),smooth:true,layers:[],sel:0,invert:false,thr:.5,finish:'frost',on:false,color:'#ffc97a',bright:.85,mode:'fijo',speed:1,halo:false,spill:true,cutline:true,amb:.6,view:'mirror',tab:'cut',cam:false,back:false,margins:[],wall:'liso',wallColor:'#d9d3c7',crop:false,zoom:1,pan:[0,0],prod:'espejo',vit:{tpl:'sol',pal:'clasica',lead:.5,seed:1,dens:36}};
 const NAMES={circle:'Círculo',oval:'Óvalo',square:'Cuadrado',rect:'Rectángulo',round:'Redondeado',arch:'Arco',free:'Forma libre'};
 let lid=0,W=0,H=0,dpr=1,dirty=true,redraw=true,level=0,drag=null,hist=[],ledSeen=false;
 const L={};
@@ -808,7 +816,7 @@ function inten(t){const b=S.bright,s=t/1000*S.speed;
   default:return b}}
 
 function frame(t){requestAnimationFrame(frame);if(!W)return;if(dirty){build();dirty=false}
-  const target=S.on?inten(t):0,anim=S.on&&S.mode!=='fijo';
+  const target=S.on?inten(t):0,anim=(S.on&&S.mode!=='fijo')||camLive();
   if(!redraw&&!anim&&Math.abs(level-target)<.002)return;
   level+=(target-level)*(S.mode==='parpadeo'?.55:.1);redraw=false;
   const g=L.g;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
@@ -827,7 +835,7 @@ function frame(t){requestAnimationFrame(frame);if(!W)return;if(dirty){build();di
     if(level>.005){ctx.globalCompositeOperation='screen';ctx.globalAlpha=Math.min(1,level);ctx.drawImage(L.vitCol,0,0);ctx.globalAlpha=level*.5;ctx.drawImage(L.vitGlow,0,0);
       ctx.globalCompositeOperation='multiply';ctx.globalAlpha=level*.3;tint(L.shape,col);ctx.drawImage(T,0,0)}
     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(L.vitLead,0,0);overlay();return}
-  ctx.drawImage(S.view==='glass'?L.glass:L.mirror,0,0);ctx.drawImage(L.frost,0,0);
+  ctx.drawImage(S.view==='glass'?L.glass:L.mirror,0,0);if(S.view==='mirror'&&camLive())drawCam(g,a);ctx.drawImage(L.frost,0,0);
   if(level>.005){tint(L.eng,col);ctx.globalAlpha=Math.min(1,level*1.05);ctx.drawImage(T,0,0);
     ctx.globalCompositeOperation='screen';ctx.globalAlpha=level*.55;ctx.drawImage(T,0,0);
     tint(L.glow,col);ctx.globalAlpha=level*.85;ctx.drawImage(T,0,0)}
@@ -1165,6 +1173,32 @@ const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();dpr=Math.min
   let w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);const k=Math.min(1,1700/Math.max(w,h));if(k<1){dpr*=k;w=Math.round(r.width*dpr);h=Math.round(r.height*dpr)}
   if(w&&h&&(w!==W||h!==H)){W=cv.width=w;H=cv.height=h;dirty=true}});
 ro.observe($('#stage'));
+/* ---------- reflejo real con la cámara frontal ---------- */
+let camVid=null,camStream=null,camBusy=false;
+function camLive(){return S.cam&&!!camStream&&!!camVid&&camVid.readyState>=2&&S.prod!=='vitral'}
+function drawCam(g,a){const v=camVid,vw=v.videoWidth,vh=v.videoHeight;if(!vw||!L.ok)return;
+  const k=Math.max(g.mw/vw,g.mh/vh)*1.06,dw=vw*k,dh=vh*k,x0=g.cx-g.mw/2,y0=g.cy-g.mh/2;
+  ctx.save();path(ctx,g);ctx.clip();
+  ctx.translate(g.cx,g.cy);ctx.scale(-1,1);ctx.filter='saturate(.88) contrast(1.05)';ctx.drawImage(v,-dw/2,-dh/2,dw,dh);ctx.filter='none';ctx.setTransform(1,0,0,1,0,0);
+  // tono plateado del vidrio y brillo en diagonal
+  ctx.fillStyle='rgba(205,214,222,.10)';ctx.fillRect(x0,y0,g.mw,g.mh);
+  const gr=ctx.createLinearGradient(x0,y0,x0+g.mw,y0+g.mh);gr.addColorStop(0,'rgba(255,255,255,.16)');gr.addColorStop(.45,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,.07)');ctx.fillStyle=gr;ctx.fillRect(x0,y0,g.mw,g.mh);
+  // con poca luz en el cuarto el reflejo se apaga, como en la realidad
+  ctx.fillStyle=`rgba(8,8,12,${(1-a)*.78})`;ctx.fillRect(x0,y0,g.mw,g.mh);ctx.restore()}
+function camUI(){const b=$('#cam');b.setAttribute('aria-pressed',String(!!S.cam));b.setAttribute('aria-label',S.cam?'Apagar el reflejo real':'Reflejo real con la cámara frontal')}
+function camStop(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;if(camVid)camVid.srcObject=null;redraw=true}
+async function camStart(){if(camBusy||camStream)return;camBusy=true;
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+    if(!S.cam){camStop();return}
+    if(!camVid){camVid=document.createElement('video');camVid.muted=true;camVid.playsInline=true;camVid.setAttribute('playsinline','')}
+    camVid.srcObject=camStream;await camVid.play();
+    if(S.view!=='mirror'||S.prod==='vitral'){S.view='mirror';S.prod='espejo';dirty=true}
+    sync();$('#hint').textContent='Reflejo con la cámara frontal: así te verás frente al espejo. Baja la luz del cuarto para ver el LED.'}
+  catch(e){S.cam=false;camStop();camUI();sync();$('#hint').textContent='No se pudo abrir la cámara. Revisa el permiso de cámara en tu navegador o en la app.'}
+  finally{camBusy=false;camUI();redraw=true}}
+if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)$('#cam').hidden=false;
+$('#cam').onclick=()=>{S.cam=!S.cam;camUI();if(S.cam)camStart();else{camStop();sync()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)camStop();else if(S.cam)camStart()});
 /* ---------- app: ampliar lienzo, consejos, instalar ---------- */
 function setBig(on){document.body.classList.toggle('big',on);const b=$('#zbig');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Reducir el lienzo':'Ampliar el lienzo')}
 $('#zbig').onclick=()=>setBig(!document.body.classList.contains('big'));

@@ -29,8 +29,23 @@ La página se puede instalar como app (PWA): en Android toca «Instalar app» o,
 - `sw.js`: guarda la app en el teléfono para usarla sin conexión. Cambia `VERSION` al publicar cambios grandes.
 - `icons/`: ícono de la app (SVG y PNG).
 
+**Reflejo real:** en la vista Espejo, el botón de cámara muestra tu reflejo con la cámara frontal dentro del espejo, con el grabado y la luz LED encima. La imagen no se guarda ni se envía a ningún lado.
+
 Para probar en local usa un servidor (`python -m http.server 8000`), porque con `file://` no cargan el lector de PDF ni el modo app.
 
 ## Créditos
 
 La lectura de archivos PDF y AI usa [PDF.js](https://mozilla.github.io/pdf.js/) de Mozilla (licencia Apache 2.0, ver `LICENSE-pdfjs.txt`).
+
+## APK de Android
+
+La carpeta `android/` tiene una app nativa mínima que lleva la página dentro (funciona sin internet). Las descargas se guardan en *Descargas › Taller de espejos* y se pueden compartir.
+
+Compilar (requiere JDK 17+ y el SDK de Android):
+
+```bash
+cd android
+TALLER_KEYSTORE=/ruta/taller-de-espejos.keystore TALLER_KEYSTORE_PASS=... ./gradlew assembleRelease
+```
+
+El APK queda en `android/app/build/outputs/apk/release/app-release.apk`. Guarda la llave (`.keystore`) y su contraseña: sin ellas no se puede actualizar la app instalada. La llave nunca va al repositorio.
