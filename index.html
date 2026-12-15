@@ -1094,7 +1094,9 @@ function toPDF(r){const k=72/2.54,Wp=f3(r.bw*k),Hp=f3(r.bh*k),a=S.back?-k:k;
   const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF\n`;
   return out}
 const inClaude=!!(window.claude&&window.claude.use);let dl=null;
-const saveFile=async(filename,data,type)=>{if(dl)return dl.save({filename,data});const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+const inApk=!!window.AndroidApp;
+const b64Of=(data,type)=>new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=ko;fr.readAsDataURL(new Blob([data],{type}))});
+const saveFile=async(filename,data,type)=>{if(dl)return dl.save({filename,data});if(inApk){if(!window.AndroidApp.save(filename,type,await b64Of(data,type)))throw new Error('no guardado');return}const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 if(inClaude)(async()=>{try{dl=await window.claude.use('downloads')}catch(e){dl=null}$('#dlsvg').hidden=$('#dlpdf').hidden=!dl})();else $('#dlsvg').hidden=$('#dlpdf').hidden=false;
 const exmsg=t=>$('#exmsg').textContent=t;
 function runExport(fn){exmsg('Generando contornos…');setTimeout(()=>{let r;try{r=exportSVG()}catch(e){exmsg('No se pudo generar el archivo.');return}
@@ -1171,12 +1173,12 @@ $('#helpbtn').onclick=()=>{help.showModal();help.scrollTop=0};
 help.addEventListener('click',e=>{if(e.target===help)help.close()});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let installEvt=null;const ib=$('#install');
-if(!standalone()&&/^https?:$/.test(location.protocol))ib.hidden=false;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;ib.hidden=false});
+if(!standalone()&&!window.AndroidApp&&/^https?:$/.test(location.protocol))ib.hidden=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(window.AndroidApp)return;installEvt=e;ib.hidden=false});
 window.addEventListener('appinstalled',()=>{installEvt=null;ib.hidden=true});
 ib.onclick=async()=>{if(installEvt){installEvt.prompt();const r=await installEvt.userChoice.catch(()=>null);installEvt=null;if(r&&r.outcome==='accepted')ib.hidden=true;return}
   help.showModal();$('#help-install').scrollIntoView({block:'start'})};
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&!window.AndroidApp&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 addLayer({type:'mandala',scale:.74});S.tab='cut';sync();requestAnimationFrame(frame);
 }
 </script>

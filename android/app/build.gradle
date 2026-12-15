@@ -1,0 +1,53 @@
+plugins { id 'com.android.application' }
+
+// La app web vive en la raíz del repositorio: se copia tal cual dentro del APK.
+def webOut = layout.buildDirectory.dir('generated/webassets')
+def copyWeb = tasks.register('copyWeb', Copy) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'pdf.min.js', 'pdf.worker.min.js', 'LICENSE-pdfjs.txt', 'manifest.webmanifest', 'icons/**'
+    }
+    into webOut.map { it.dir('www') }
+}
+
+android {
+    namespace 'com.tallerdeespejos.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.tallerdeespejos.app'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            // Llave de firma fuera del repositorio (ver README de android/).
+            def ks = System.getenv('TALLER_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('TALLER_KEYSTORE_PASS')
+                keyAlias 'taller'
+                keyPassword System.getenv('TALLER_KEYSTORE_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('TALLER_KEYSTORE')) signingConfig signingConfigs.release
+        }
+    }
+    sourceSets { main { assets.srcDirs += webOut.get().asFile } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+tasks.named('preBuild') { dependsOn copyWeb }
+tasks.matching { it.name.endsWith('Assets') }.configureEach { dependsOn copyWeb }
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}
